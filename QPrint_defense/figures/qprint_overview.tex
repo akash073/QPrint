@@ -1,0 +1,211 @@
+% QPrint overview figure (Figure 1). Compiles on its own:  pdflatex qprint_overview.tex
+% main.tex includes the resulting qprint_overview.pdf.
+\documentclass[border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+
+\definecolor{ink}{HTML}{1E2227}      % text and adversary-side flow
+\definecolor{mut}{HTML}{5C6470}      % secondary text
+\definecolor{band}{HTML}{F3F4F6}     % phase background
+\definecolor{adv}{HTML}{1F5A99}      % adversary
+\definecolor{advfill}{HTML}{E8F0F8}
+\definecolor{sec}{HTML}{BF5417}      % victim / confidential
+\definecolor{secfill}{HTML}{FBEDE4}
+
+\newcommand{\fS}{\fontsize{6.7}{8}\selectfont}
+\newcommand{\fT}{\fontsize{7.7}{9}\selectfont\bfseries}
+\newcommand{\fB}{\fontsize{8.2}{9.6}\selectfont\bfseries}
+
+% small bar strip standing for one telemetry record: x, y, heights
+\newcommand{\bars}[3]{%
+  \foreach \h [count=\i from 0] in {#3} {\fill[adv!75] ({#1+\i*0.105},#2) rectangle ++(0.07,\h);}}
+
+% three-wire circuit sketch with lower-left corner at (x,y)
+\newcommand{\minicircuit}[2]{%
+ \begin{scope}[shift={(#1,#2)},line width=0.4pt,draw=sec]
+  \foreach \k in {0,1,2} {\draw (0,\k*0.18) -- (1.12,\k*0.18);}
+  \foreach \k in {0,1,2} {\filldraw[fill=white] (0.10,\k*0.18-0.06) rectangle ++(0.15,0.12);}
+  \foreach \k in {0,1,2} {\filldraw[fill=secfill] (0.34,\k*0.18-0.06) rectangle ++(0.15,0.12);}
+  \fill[sec] (0.64,0.36) circle (0.03); \draw (0.64,0.36)--(0.64,0.13);
+  \draw[fill=white] (0.64,0.18) circle (0.05); \draw (0.64,0.13)--(0.64,0.23);
+  \fill[sec] (0.80,0.18) circle (0.03); \draw (0.80,0.18)--(0.80,-0.05);
+  \draw[fill=white] (0.80,0) circle (0.05); \draw (0.80,-0.05)--(0.80,0.05);
+  \foreach \k in {0,1,2} {\filldraw[fill=white] (0.93,\k*0.18-0.06) rectangle ++(0.13,0.12);}
+ \end{scope}}
+
+% device glyphs centred at (x,y)
+\newcommand{\gboard}[2]{\begin{scope}[shift={(#1,#2)},draw=adv,line width=0.45pt]
+  \foreach \k in {-0.18,-0.06,0.06,0.18} {\draw (\k,0.17)--(\k,0.24); \draw (\k,-0.17)--(\k,-0.24);}
+  \draw[rounded corners=0.6pt,fill=advfill] (-0.28,-0.17) rectangle (0.28,0.17);
+  \draw[fill=white] (-0.10,-0.08) rectangle (0.10,0.08);
+ \end{scope}}
+\newcommand{\gtower}[2]{\begin{scope}[shift={(#1,#2)},draw=adv,line width=0.45pt]
+  \draw[rounded corners=0.6pt,fill=advfill] (-0.16,-0.25) rectangle (0.16,0.25);
+  \draw (-0.09,0.15)--(0.09,0.15); \draw (-0.09,0.08)--(0.09,0.08);
+  \fill[adv] (0,-0.14) circle (0.03);
+ \end{scope}}
+\newcommand{\grack}[2]{\begin{scope}[shift={(#1,#2)},draw=adv,line width=0.45pt]
+  \draw[rounded corners=0.6pt,fill=advfill] (-0.31,-0.25) rectangle (0.31,0.25);
+  \foreach \k in {-0.15,0,0.15} {\draw[fill=white,rounded corners=0.4pt] (-0.24,\k-0.05) rectangle (0.24,\k+0.05);
+                                 \fill[adv] (0.17,\k) circle (0.018);}
+ \end{scope}}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  >={Stealth[length=4.4pt,width=3.8pt]},
+  flow/.style={->,line width=0.6pt,draw=ink},
+  leak/.style={->,line width=0.75pt,draw=sec,dash pattern=on 2.4pt off 1.5pt},
+  panel/.style={draw=#1,line width=0.55pt,rounded corners=2.2pt,fill=white},
+  ttl/.style={anchor=north west,inner sep=0pt,font=\fT,text=ink},
+  note/.style={inner sep=0pt,font=\fS,text=mut},
+  chip/.style={draw=adv!55,fill=advfill,rounded corners=1.4pt,inner xsep=3pt,inner ysep=1.8pt,font=\fS,text=ink},
+  pill/.style={draw=mut!45,fill=white,rounded corners=1.4pt,inner xsep=2.4pt,inner ysep=1.5pt,font=\fS,text=mut,minimum height=9.5pt},
+  hit/.style={pill,draw=sec,fill=secfill,text=sec!80!black},
+]
+
+% ------------------------------------------------------------------ phase bands
+\fill[band,rounded corners=3pt] (0,3.60) rectangle (17.6,6.62);
+\fill[band,rounded corners=3pt] (0,0)    rectangle (17.6,3.18);
+
+\node[anchor=west,inner sep=0pt,font=\fB,text=ink] at (0.25,6.33) {Profiling phase};
+\node[anchor=west,note] at (2.42,6.325) {adversary's own devices, offline};
+\node[anchor=west,inner sep=0pt,font=\fB,text=ink] at (0.25,2.89) {Attack phase};
+\node[anchor=west,note] at (2.08,2.885) {victim's device, never profiled};
+
+% legend
+\begin{scope}[shift={(11.35,6.33)}]
+  \draw[adv,line width=0.55pt,rounded corners=1pt,fill=white] (0,-0.09) rectangle (0.26,0.09);
+  \node[anchor=west,note] at (0.34,0) {adversary};
+  \draw[sec,line width=0.55pt,rounded corners=1pt,fill=white] (1.62,-0.09) rectangle (1.88,0.09);
+  \node[anchor=west,note] at (1.96,0) {victim, confidential};
+  \draw[leak] (4.22,0) -- (4.80,0);
+  \node[anchor=west,note] at (4.88,0) {side channel};
+\end{scope}
+
+% ================================================================== PROFILING
+% P1 candidate workloads
+\draw[panel=adv] (0.25,3.85) rectangle (4.25,6.02);
+\node[ttl] at (0.38,5.90) {Candidate workloads};
+\node[anchor=north west,inner sep=0pt,font=\fS,text=ink] at (0.38,5.52) {%
+  \renewcommand{\arraystretch}{1.28}%
+  \begin{tabular}{@{}l@{\hspace{6pt}}l@{}}
+   \textcolor{mut}{Classical} & CNN, YOLO26n-CLS\\
+   \textcolor{mut}{Hybrid}    & QCNN, QYOLO\\
+   \textcolor{mut}{VQC}       & 4 families $\times$ 1--5 qubits
+  \end{tabular}};
+\node[anchor=west,note] at (0.38,4.08) {every label known to the adversary};
+
+% P2 profiling devices
+\draw[panel=adv] (4.85,3.85) rectangle (8.35,6.02);
+\node[ttl] at (4.98,5.90) {Profiling devices};
+\gboard{5.46}{5.08} \gtower{6.60}{5.08} \grack{7.74}{5.08}
+\node[note] at (5.46,4.62) {edge};
+\node[note] at (6.60,4.62) {workstation};
+\node[note] at (7.74,4.62) {server};
+\node[anchor=west,note] at (4.98,4.08) {ARM, Intel, AMD; five OSes};
+
+% P3 labelled fingerprints
+\draw[panel=adv] (8.95,3.85) rectangle (13.0,6.02);
+\node[ttl] at (9.08,5.90) {Labelled fingerprints};
+\node[anchor=west,note] at (9.12,5.43) {telemetry $\mathbf{z}$};
+\node[note] at (10.78,5.43) {$e$};
+\node[note] at (11.38,5.43) {$q$};
+\node[note] at (12.22,5.43) {$c$};
+\draw[mut!45,line width=0.4pt] (9.10,5.28) -- (12.84,5.28);
+\bars{9.14}{4.98}{0.07,0.12,0.05,0.10,0.16,0.06,0.09,0.13,0.07}
+\bars{9.14}{4.67}{0.14,0.20,0.09,0.17,0.11,0.19,0.08,0.15,0.12}
+\bars{9.14}{4.36}{0.18,0.11,0.21,0.14,0.20,0.10,0.19,0.16,0.21}
+\foreach \y/\e/\q/\c in {5.06/0/--/--, 4.75/1/2/RX-RY, 4.44/1/5/DR} {
+  \node[inner sep=0pt,font=\fS,text=ink] at (10.78,\y) {\e};
+  \node[inner sep=0pt,font=\fS,text=ink] at (11.38,\y) {\q};
+  \node[inner sep=0pt,font=\fS,text=ink] at (12.22,\y) {\c};
+}
+\node[anchor=west,note] at (9.08,4.08) {$e$ paradigm, $q$ qubits, $c$ family};
+
+% P4 classifiers
+\draw[panel=adv] (13.6,3.85) rectangle (17.35,6.02);
+\node[ttl] at (13.73,5.90) {Trained classifiers};
+\node[chip,anchor=west,minimum width=0.62cm] (fe) at (13.78,5.32) {$f_e$};
+\node[chip,anchor=west,minimum width=0.62cm] (fq) at (13.78,4.90) {$f_q$};
+\node[chip,anchor=west,minimum width=0.62cm] (fc) at (13.78,4.48) {$f_c$};
+\node[anchor=west,inner sep=0pt,font=\fS,text=ink] at (14.56,5.32) {computational paradigm};
+\node[anchor=west,inner sep=0pt,font=\fS,text=ink] at (14.56,4.90) {qubit count};
+\node[anchor=west,inner sep=0pt,font=\fS,text=ink] at (14.56,4.48) {circuit family};
+\node[anchor=west,note] at (13.73,4.08) {tree ensembles, SVM, DistilBERT};
+
+\draw[flow] (4.25,4.935) -- (4.85,4.935);
+\draw[flow] (8.35,4.935) -- (8.95,4.935);
+\draw[flow] (13.0,4.935) -- (13.6,4.935);
+
+% ================================================================== ATTACK
+% B1 victim
+\draw[panel=sec] (0.25,0.25) rectangle (5.55,2.60);
+\fill[secfill,rounded corners=2.2pt] (0.2775,0.2775) rectangle (5.5225,0.66);
+\draw[sec!45,line width=0.4pt] (0.25,0.66) -- (5.55,0.66);
+\node[note,text=sec!75!black] at (2.90,0.465) {shared host: CPU, memory, OS, other tenants};
+\node[ttl] at (0.38,2.48) {Victim inference service};
+
+\node[pill,anchor=center] (vin) at (0.80,1.76) {input};
+\draw[draw=mut!70,line width=0.5pt,rounded corners=1.4pt,fill=white] (1.44,1.44) rectangle (2.80,2.08);
+\node[inner sep=0pt,font=\fS,text=ink,align=center] at (2.12,1.76) {classical\\[-1.2pt]layers};
+\draw[draw=sec,line width=0.6pt,rounded corners=1.4pt,fill=white,dash pattern=on 2pt off 1.3pt] (3.16,1.44) rectangle (4.54,2.08);
+\minicircuit{3.29}{1.58}
+\node[circle,draw=sec,line width=0.5pt,fill=secfill,inner sep=0.6pt,font=\fontsize{6}{6}\selectfont\bfseries,text=sec!80!black] at (4.54,2.08) {?};
+\node[pill,anchor=center] (vout) at (5.05,1.76) {out};
+\draw[flow,draw=mut] (vin.east) -- (1.44,1.76);
+\draw[flow,draw=mut] (2.80,1.76) -- (3.16,1.76);
+\draw[flow,draw=mut] (4.54,1.76) -- (vout.west);
+\node[inner sep=0pt,font=\fS,text=sec!80!black] at (2.90,1.17) {hidden: code, weights, inputs, outputs,};
+\node[inner sep=0pt,font=\fS,text=sec!80!black] at (2.90,0.90) {quantum layer? qubits $q$? family $c$?};
+
+% side channel
+\draw[leak] (5.55,1.42) -- (6.85,1.42);
+\node[inner sep=0pt,font=\fS,text=sec!80!black,align=center] at (6.20,1.80) {telemetry\\[-1.2pt]only};
+
+% B2 observed telemetry
+\draw[panel=adv] (6.85,0.25) rectangle (9.75,2.60);
+\node[ttl] at (6.98,2.48) {Observed telemetry};
+\node[chip,minimum width=1.24cm] at (7.62,1.95) {latency};
+\node[chip,minimum width=1.24cm] at (8.98,1.95) {CPU};
+\node[chip,minimum width=1.24cm] at (7.62,1.53) {memory};
+\node[chip,minimum width=1.24cm] at (8.98,1.53) {energy est.};
+\draw[mut!45,line width=0.4pt] (7.00,1.18) -- (9.60,1.18);
+\bars{7.04}{0.62}{0.14,0.20,0.09,0.17,0.11,0.19,0.08,0.15,0.12}
+\node[anchor=west,inner sep=0pt,font=\fS,text=ink] at (8.13,0.86) {fingerprint};
+\node[anchor=west,inner sep=0pt,font=\fS,text=ink] at (8.13,0.55) {$\mathbf{z}=g(\mathbf{x}_{\mathcal{A}})$};
+
+% B3 level 1
+\draw[panel=adv] (10.35,0.25) rectangle (12.95,2.60);
+\node[ttl] at (10.48,2.48) {Level 1: paradigm};
+\node[chip,minimum width=0.62cm] (l1) at (10.88,1.42) {$f_e$};
+\node[pill,anchor=west] (cl) at (11.58,1.90) {classical};
+\node[hit,anchor=west,align=center,inner ysep=2pt] (qu) at (11.58,0.94) {simulated\\[-1.2pt]quantum};
+\draw[flow] (l1.east) -- ++(0.14,0) |- (cl.west);
+\draw[flow] (l1.east) -- ++(0.14,0) |- (qu.west);
+\node[note] at (12.10,1.55) {stop};
+
+% B4 level 2
+\draw[panel=adv] (13.55,0.25) rectangle (17.35,2.60);
+\node[ttl] at (13.68,2.48) {Level 2: hidden properties};
+\node[chip,anchor=west,minimum width=0.62cm] at (13.72,1.97) {$f_q$};
+\node[anchor=west,inner sep=0pt,font=\fS,text=ink] at (14.50,1.97) {qubit count $\hat{q}$};
+\foreach \n/\s [count=\i from 0] in {1/pill,2/pill,3/hit,4/pill,5/pill} {
+  \node[\s,minimum width=0.46cm] at ({13.97+\i*0.56},1.56) {\n};}
+\node[chip,anchor=west,minimum width=0.62cm] at (13.72,1.03) {$f_c$};
+\node[anchor=west,inner sep=0pt,font=\fS,text=ink] at (14.50,1.03) {circuit family $\hat{c}$};
+\foreach \n/\s [count=\i from 0] in {RY-RZ/pill,RX-RY/pill,HE-CZ/hit,DR/pill} {
+  \node[\s,minimum width=0.82cm] at ({14.15+\i*0.90},0.62) {\n};}
+
+\draw[flow] (9.75,1.42) -- (10.35,1.42);
+\draw[flow] (qu.east) -- (13.55,0.94);
+
+% trained classifiers handed from profiling to attack
+\draw[flow] (15.45,3.85) -- (15.45,2.60);
+\draw[flow] (15.45,3.39) -- (11.65,3.39) -- (11.65,2.60);
+\node[inner xsep=3pt,inner ysep=1pt,fill=white,font=\fS,text=ink] at (13.55,3.39) {trained classifiers};
+
+\end{tikzpicture}
+\end{document}

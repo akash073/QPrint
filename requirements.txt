@@ -17,3 +17,6 @@ py-cpuinfo
 datasets
 transformers
 python-utils
+bitsandbytes>=0.46.1
+perf
+ipywidgets

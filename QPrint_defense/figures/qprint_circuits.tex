@@ -1,0 +1,116 @@
+% QPrint Figure 2: the four VQC families, one trainable layer each (repeated four times).
+% Compiles on its own:  pdflatex qprint_circuits.tex
+\documentclass[border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+
+\definecolor{ink}{HTML}{1E2227}
+\definecolor{mut}{HTML}{5C6470}
+\definecolor{band}{HTML}{F3F4F6}
+\definecolor{adv}{HTML}{1F5A99}
+\definecolor{advfill}{HTML}{E8F0F8}
+\definecolor{sec}{HTML}{BF5417}
+\definecolor{secfill}{HTML}{FBEDE4}
+
+\newcommand{\fS}{\fontsize{6.3}{7.4}\selectfont}
+\newcommand{\fG}{\fontsize{5.9}{6.6}\selectfont}
+\newcommand{\fT}{\fontsize{7.4}{8.6}\selectfont\bfseries}
+
+\tikzset{
+  wire/.style={draw=ink!80,line width=0.45pt},
+  gate/.style={draw=ink,line width=0.45pt,fill=white,rounded corners=0.8pt,minimum height=0.26cm,
+               minimum width=0.36cm,inner sep=1pt,font=\fG,text=ink},
+  rot/.style={gate,fill=advfill,draw=adv},
+  enc/.style={gate,fill=secfill,draw=sec},
+  meas/.style={gate,minimum width=0.30cm},
+}
+% coordinates: wires at y = 0, -0.42, -0.84
+\newcommand{\wy}[1]{\ifcase#1 0\or -0.42\or -0.84\fi}
+\newcommand{\cnot}[3]{% x, control wire, target wire
+  \draw[ink,line width=0.45pt] (#1,\wy{#2}) -- (#1,\wy{#3});
+  \fill[ink] (#1,\wy{#2}) circle (0.035);
+  \draw[ink,line width=0.45pt,fill=white] (#1,\wy{#3}) circle (0.065);
+  \draw[ink,line width=0.45pt] ($(#1,\wy{#3})+(-0.065,0)$) -- ++(0.13,0) ($(#1,\wy{#3})+(0,-0.065)$) -- ++(0,0.13);}
+\newcommand{\cz}[3]{%
+  \draw[ink,line width=0.45pt] (#1,\wy{#2}) -- (#1,\wy{#3});
+  \fill[ink] (#1,\wy{#2}) circle (0.035); \fill[ink] (#1,\wy{#3}) circle (0.035);}
+% a ring CNOT from the last wire back to the first, drawn around the layer
+\newcommand{\ringback}[1]{%
+  \draw[ink,line width=0.45pt] (#1,\wy{2}) -- (#1,\wy{0});
+  \fill[ink] (#1,\wy{2}) circle (0.035);
+  \draw[ink,line width=0.45pt,fill=white] (#1,\wy{0}) circle (0.065);
+  \draw[ink,line width=0.45pt] ($(#1,\wy{0})+(-0.065,0)$) -- ++(0.13,0) ($(#1,\wy{0})+(0,-0.065)$) -- ++(0,0.13);}
+
+% panel frame: #1 x-offset, #2 y-offset, #3 title, #4 subtitle
+\newcommand{\panel}[4]{%
+  \fill[band,rounded corners=2pt] (#1-0.12,#2+0.78) rectangle (#1+3.98,#2-1.30);
+  \node[anchor=west,inner sep=0pt,font=\fT,text=ink] at (#1-0.02,#2+0.59) {#3};
+  \node[anchor=west,inner sep=0pt,font=\fS,text=mut] at (#1-0.02,#2+0.34) {#4};}
+% wires + qubit labels + layer bracket + measurement
+\newcommand{\cframe}[4]{% x, y, layer start, layer end
+ \begin{scope}[shift={(#1,#2)}]
+  \foreach \k in {0,1,2} {\draw[wire] (0.22,\wy{\k}) -- (3.55,\wy{\k});
+     \node[anchor=east,inner sep=1pt,font=\fG,text=mut] at (0.22,\wy{\k}) {$|0\rangle$};}
+  \draw[adv,line width=0.5pt,dash pattern=on 1.6pt off 1.1pt,rounded corners=1.5pt] (#3,0.20) rectangle (#4,-1.04);
+  \node[anchor=north east,inner sep=0.5pt,font=\fG,text=adv] at (#4,-1.04) {$\times4$};
+  \foreach \k in {0,1,2} {\node[meas] at (3.62,\wy{\k}) {$\langle Z\rangle$};}
+ \end{scope}}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+% ---------------------------------------------------------- (a) RY-RZ Linear
+\panel{0}{0}{(a) RY-RZ Linear}{linear CNOT chain}
+\cframe{0}{0}{0.92}{3.28}
+\begin{scope}[shift={(0,0)}]
+  \foreach \k in {0,1,2} {\node[enc] at (0.58,\wy{\k}) {$S(x)$};
+                          \node[rot] at (1.30,\wy{\k}) {$R_Y$};
+                          \node[rot] at (1.82,\wy{\k}) {$R_Z$};}
+  \cnot{2.42}{0}{1} \cnot{2.86}{1}{2}
+\end{scope}
+
+% ---------------------------------------------------------- (b) RX-RY Ring
+\panel{4.35}{0}{(b) RX-RY Ring}{CNOT ring}
+\cframe{4.35}{0}{0.92}{3.28}
+\begin{scope}[shift={(4.35,0)}]
+  \foreach \k in {0,1,2} {\node[enc] at (0.58,\wy{\k}) {$S(x)$};
+                          \node[rot] at (1.30,\wy{\k}) {$R_X$};
+                          \node[rot] at (1.82,\wy{\k}) {$R_Y$};}
+  \cnot{2.32}{0}{1} \cnot{2.66}{1}{2} \ringback{3.00}
+\end{scope}
+
+% ---------------------------------------------------------- (c) Hardware-Efficient CZ
+\panel{0}{-2.30}{(c) Hardware-Efficient CZ}{$H$ and $R_Y(x)$ encoding, CZ chain}
+\cframe{0}{-2.30}{1.26}{3.28}
+\begin{scope}[shift={(0,-2.30)}]
+  \foreach \k in {0,1,2} {\node[enc,minimum width=0.22cm] at (0.37,\wy{\k}) {$H$};
+                          \node[enc] at (0.87,\wy{\k}) {$R_Y(x)$};
+                          \node[rot] at (1.53,\wy{\k}) {$R_X$};
+                          \node[rot] at (1.97,\wy{\k}) {$R_Y$};
+                          \node[rot] at (2.41,\wy{\k}) {$R_Z$};}
+  \cz{2.82}{0}{1} \cz{3.08}{1}{2}
+\end{scope}
+
+% ---------------------------------------------------------- (d) Data Re-uploading
+\panel{4.35}{-2.30}{(d) Data Re-uploading}{input re-encoded each layer ($\theta,\phi$ trained)}
+\cframe{4.35}{-2.30}{0.42}{3.28}
+\begin{scope}[shift={(4.35,-2.30)}]
+  \foreach \k in {0,1,2} {\node[enc,minimum width=1.05cm] at (1.15,\wy{\k}) {$R_X(\theta x{+}\phi)$};}
+  \draw[ink,line width=0.45pt,fill=white,rounded corners=0.8pt] (2.05,0.13) rectangle (3.05,-0.97);
+  \node[font=\fG,text=ink,align=center,inner sep=0pt] at (2.55,-0.42) {entangling\\[-1pt]gates};
+\end{scope}
+
+% ---------------------------------------------------------- legend
+\begin{scope}[shift={(0.05,-3.88)}]
+  \node[enc,minimum width=0.30cm,minimum height=0.20cm] at (0,0) {};
+  \node[anchor=west,inner sep=0pt,font=\fS,text=ink] at (0.22,0) {data encoding};
+  \node[rot,minimum width=0.30cm,minimum height=0.20cm] at (2.05,0) {};
+  \node[anchor=west,inner sep=0pt,font=\fS,text=ink] at (2.27,0) {trainable rotation};
+  \draw[adv,line width=0.5pt,dash pattern=on 1.6pt off 1.1pt,rounded corners=1.5pt] (4.55,0.10) rectangle (4.88,-0.10);
+  \node[anchor=west,inner sep=0pt,font=\fS,text=ink] at (4.98,0) {one layer, repeated 4$\times$};
+\end{scope}
+\end{tikzpicture}
+\end{document}
